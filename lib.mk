@@ -108,15 +108,21 @@ LOCAL_MODULE_PATH_32 := $(TARGET_OUT)/lib/egl
 LOCAL_MODULE_PATH_64 := $(TARGET_OUT)/lib64/egl
 endif
 
+ifeq ($(BOARD_COMPILE_VERSION), aosp)
+BOARD_VERSION := v5
+else
+BOARD_VERSION := v4
+endif
+
 ifeq ($(TARGET_2ND_ARCH),)
 ifneq ($(ANDROID_BUILD_TYPE), 64)
-LOCAL_SRC_FILES    	 := $(TARGET)/libGLES_mali_$(GPU_TARGET_PLATFORM)_32-$(LOCAL_ANDROID_VERSION_NUM)$(GPU_USE_OPENCL).so
+LOCAL_SRC_FILES    	 := $(TARGET)/libGLES_mali_$(GPU_TARGET_PLATFORM)_32-$(LOCAL_ANDROID_VERSION_NUM)$(GPU_USE_OPENCL)-$(BOARD_VERSION).so
 else
-LOCAL_SRC_FILES_64	 := $(TARGET)/libGLES_mali_$(GPU_TARGET_PLATFORM)_64-$(LOCAL_ANDROID_VERSION_NUM)$(GPU_USE_OPENCL).so
+LOCAL_SRC_FILES_64	 := $(TARGET)/libGLES_mali_$(GPU_TARGET_PLATFORM)_64-$(LOCAL_ANDROID_VERSION_NUM)$(GPU_USE_OPENCL)-$(BOARD_VERSION).so
 endif
 else
-LOCAL_SRC_FILES_32       := $(TARGET)/libGLES_mali_$(GPU_TARGET_PLATFORM)_32-$(LOCAL_ANDROID_VERSION_NUM)$(GPU_USE_OPENCL).so
-LOCAL_SRC_FILES_64	 := $(TARGET)/libGLES_mali_$(GPU_TARGET_PLATFORM)_64-$(LOCAL_ANDROID_VERSION_NUM)$(GPU_USE_OPENCL).so
+LOCAL_SRC_FILES_32   := $(TARGET)/libGLES_mali_$(GPU_TARGET_PLATFORM)_32-$(LOCAL_ANDROID_VERSION_NUM)$(GPU_USE_OPENCL)-$(BOARD_VERSION).so
+LOCAL_SRC_FILES_64	 := $(TARGET)/libGLES_mali_$(GPU_TARGET_PLATFORM)_64-$(LOCAL_ANDROID_VERSION_NUM)$(GPU_USE_OPENCL)-$(BOARD_VERSION).so
 endif
 
 #BOARD_INSTALL_VULKAN default is false
@@ -160,11 +166,11 @@ ifeq ($(shell test $(PLATFORM_SDK_VERSION) -eq 33 && echo OK),OK)
 LOCAL_SHARED_LIBRARIES += android.hardware.graphics.allocator-V1-ndk android.hardware.graphics.common-V3-ndk
 endif
 ifeq ($(shell test $(PLATFORM_SDK_VERSION) -eq 34 && echo OK),OK)
-LOCAL_SHARED_LIBRARIES += android.hardware.graphics.allocator-V2-ndk android.hardware.graphics.common-V4-ndk
+LOCAL_SHARED_LIBRARIES += android.hardware.graphics.allocator-V2-ndk android.hardware.graphics.common-V4-ndk android.hardware.graphics.common-V5-ndk
 endif
 
 ifeq ($(shell test $(PLATFORM_SDK_VERSION) -ge 34 && echo OK),OK)
-LOCAL_SHARED_LIBRARIES += android.hardware.graphics.allocator-V2-ndk android.hardware.graphics.common-V4-ndk android.hardware.graphics.mapper@4.0 libc++ libc libcutils libdl libdmabufheap libgralloctypes libhardware libhidlbase liblog libm libnativewindow libutils libz
+LOCAL_SHARED_LIBRARIES += android.hardware.graphics.allocator-V2-ndk android.hardware.graphics.common-V4-ndk android.hardware.graphics.common-V5-ndk android.hardware.graphics.mapper@4.0 libc++ libc libcutils libdl libdmabufheap libgralloctypes libhardware libhidlbase liblog libm libnativewindow libutils libz
 endif
 
 ifeq ($(shell test $(PLATFORM_SDK_VERSION) -eq 35 && echo OK),OK)
