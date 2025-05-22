@@ -108,8 +108,12 @@ LOCAL_MODULE_PATH_32 := $(TARGET_OUT)/lib/egl
 LOCAL_MODULE_PATH_64 := $(TARGET_OUT)/lib64/egl
 endif
 
-ifeq ($(BOARD_COMPILE_VERSION), aosp)
-BOARD_VERSION := -v5
+FRAMEWORK_BASE_DIR := $(TOP)/frameworks/base
+COMMIT_CHECK := $(shell cd $(FRAMEWORK_BASE_DIR) && git log --oneline | grep -m1 e6eaac80)
+
+# check if the commits related to framework upgrades in the git log of frameworks/base.
+ifneq (,$(COMMIT_CHECK))
+    BOARD_VERSION := -v5
 endif
 
 #When it comes to Android U, it's necessary to distinguish between common-V4-ndk and common-V5-ndk.
