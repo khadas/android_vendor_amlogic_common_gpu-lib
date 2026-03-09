@@ -161,13 +161,30 @@ endif
 #BOARD_INSTALL_VULKAN default is false
 #It should defined in $(TARGET_PRODUCT).mk if Vulkan is needed.
 ifneq ($(BOARD_INSTALL_VULKAN),false)
-LOCAL_POST_INSTALL_CMD = \
-	if [ ! -d $(dir $(LOCAL_INSTALLED_MODULE))/../hw ]; then \
-		mkdir -p $(dir $(LOCAL_INSTALLED_MODULE))/../hw; \
-	fi;\
-	cd $(dir $(LOCAL_INSTALLED_MODULE))/../hw;\
-	pwd; \
-	ln -sf ../egl/$(notdir $(LOCAL_INSTALLED_MODULE)) ./vulkan.amlogic.so;
+VULKAN_SRC_NAME := libGLES_mali.so
+
+ifneq ($(filter true, $(ANDROID_64_BIT_ONLY)), true)
+VULKAN_LINK_32 := $(TARGET_OUT_VENDOR)/lib/hw/vulkan.amlogic.so
+$(VULKAN_LINK_32):
+	@echo "Creating Vulkan 32-bit symlink"
+	@mkdir -p $(dir $@)
+	$(hide) ln -sf ../egl/$(VULKAN_SRC_NAME) $@
+
+ALL_DEFAULT_INSTALLED_MODULES += $(VULKAN_LINK_32)
+$(INSTALLED_VENDORIMAGE_TARGET): $(VULKAN_LINK_32)
+endif
+
+ifeq ($(TARGET_IS_64_BIT),true)
+VULKAN_LINK_64 := $(TARGET_OUT_VENDOR)/lib64/hw/vulkan.amlogic.so
+$(VULKAN_LINK_64):
+	@echo "Creating Vulkan 64-bit symlink"
+	@mkdir -p $(dir $@)
+	$(hide) ln -sf ../egl/$(VULKAN_SRC_NAME) $@
+
+ALL_DEFAULT_INSTALLED_MODULES += $(VULKAN_LINK_64)
+$(INSTALLED_VENDORIMAGE_TARGET): $(VULKAN_LINK_64)
+endif
+
 endif
 
 ifeq ($(GPU_USE_OPENCL), -opencl)
