@@ -188,12 +188,29 @@ endif
 endif
 
 ifeq ($(GPU_USE_OPENCL), -opencl)
-#related to vulkan.amlogic.so
-LOCAL_POST_INSTALL_CMD += \
-	cd ..; \
-	ln -sf egl/$(notdir $(LOCAL_INSTALLED_MODULE)) libOpenCL.so.1.1;\
-	ln -sf libOpenCL.so.1.1 libOpenCL.so.1;\
-	ln -sf libOpenCL.so.1 libOpenCL.so;
+    OPENCL_SRC_NAME := libGLES_mali.so
+
+    ifneq ($(filter true, $(ANDROID_64_BIT_ONLY)), true)
+        OPENCL_LINK_32 := $(TARGET_OUT_VENDOR)/lib/libOpenCL.so.1.1
+        $(OPENCL_LINK_32):
+			$(hide) ln -sf egl/$(OPENCL_SRC_NAME) $@
+			$(hide) ln -sf libOpenCL.so.1.1 $(TARGET_OUT_VENDOR)/lib/libOpenCL.so.1
+			$(hide) ln -sf libOpenCL.so.1 $(TARGET_OUT_VENDOR)/lib/libOpenCL.so
+
+        ALL_DEFAULT_INSTALLED_MODULES += $(OPENCL_LINK_32)
+        $(INSTALLED_VENDORIMAGE_TARGET): $(OPENCL_LINK_32)
+    endif
+
+    ifeq ($(TARGET_IS_64_BIT),true)
+        OPENCL_LINK_64 := $(TARGET_OUT_VENDOR)/lib64/libOpenCL.so.1.1
+        $(OPENCL_LINK_64):
+			$(hide) ln -sf egl/$(OPENCL_SRC_NAME) $@
+			$(hide) ln -sf libOpenCL.so.1.1 $(TARGET_OUT_VENDOR)/lib64/libOpenCL.so.1
+			$(hide) ln -sf libOpenCL.so.1 $(TARGET_OUT_VENDOR)/lib64/libOpenCL.so
+
+        ALL_DEFAULT_INSTALLED_MODULES += $(OPENCL_LINK_64)
+        $(INSTALLED_VENDORIMAGE_TARGET): $(OPENCL_LINK_64)
+    endif
 endif
 
 LOCAL_SHARED_LIBRARIES := \
